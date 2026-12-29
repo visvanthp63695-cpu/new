@@ -9,7 +9,7 @@ app = FastAPI()
 database_url = URL.create(
     drivername="mysql+pymysql",
     username="root",
-    password="Visvanth@2007",
+    password="Latha@14",
     host="localhost",
     port=3306,
     database="college"
@@ -34,7 +34,8 @@ def get_students():
         )
 
         return [dict(row._mapping) for row in result]
-    
+
+
 # POST - Insert student
 @app.post("/students")
 def create_student(student: Student):
@@ -52,7 +53,7 @@ def create_student(student: Student):
 
 # PUT - Update student details
 @app.put("/students/{id}")
-def update_student(id: int, student: Student):
+def update_student(name: str, student: Student):
 
     with engine.begin() as con:
 
@@ -62,10 +63,10 @@ def update_student(id: int, student: Student):
                 SET name = :name,
                     age = :age,
                     dep = :dep
-                WHERE id = :id
+                WHERE name = :name
             """),
             {
-                "id": id,
+                "name": name,
                 **student.model_dump()
             }
         )
@@ -77,15 +78,15 @@ def update_student(id: int, student: Student):
 
 # PATCH - Update particular details
 @app.patch("/students/{id}")
-def patch_student(id: int, student: dict):
+def patch_student(name: str, student: dict):
 
     with engine.begin() as con:
 
         result = con.execute(
             text("""
-                SELECT * FROM student WHERE id = :id
+                SELECT * FROM student WHERE name = :name
             """),
-            {"id": id}
+            {"name": name}
         )
 
         existing = result.fetchone()
@@ -124,21 +125,19 @@ def patch_student(id: int, student: dict):
 
 # DELETE - Delete student
 @app.delete("/students/{id}")
-def delete_student(id: int):
+def delete_student(name: str):
 
     with engine.begin() as con:
 
         result = con.execute(
             text("""
                 DELETE FROM student
-                WHERE id = :id
+                WHERE name = :name
             """),
-            {"id": id}
+            {"name": name}
         )
 
         if result.rowcount == 0:
             return {"message": "Student not found"}
 
     return {"message": "Student deleted successfully"}
-
-    
